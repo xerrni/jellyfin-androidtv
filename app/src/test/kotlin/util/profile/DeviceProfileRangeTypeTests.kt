@@ -9,8 +9,6 @@ import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
 import io.mockk.every
 import io.mockk.mockk
-import io.mockk.mockkObject
-import io.mockk.unmockkObject
 import org.jellyfin.androidtv.constant.Codec
 import org.jellyfin.playback.media3.exoplayer.video.DolbyVisionProfile7Support
 import org.jellyfin.sdk.model.api.CodecProfile
@@ -21,16 +19,6 @@ import org.jellyfin.sdk.model.api.ProfileConditionValue
 import org.jellyfin.sdk.model.api.VideoRangeType
 
 class DeviceProfileRangeTypeTests : FunSpec({
-	beforeEach {
-		mockkObject(KnownDefects)
-		every { KnownDefects.hevcDoviHdr10PlusBug } returns false
-		every { KnownDefects.unreportedDoviProfile7Support } returns false
-	}
-
-	afterEach {
-		unmockkObject(KnownDefects)
-	}
-
 	fun createProfile(
 		hevcDolbyVision: Boolean,
 		hevcHdr10: Boolean = true,
@@ -94,6 +82,7 @@ class DeviceProfileRangeTypeTests : FunSpec({
 			VideoRangeType.HDR10_PLUS.serialName,
 			VideoRangeType.DOVI.serialName,
 			VideoRangeType.DOVI_WITH_HDR10.serialName,
+			VideoRangeType.DOVI_WITH_HDR10_PLUS.serialName,
 		)
 		rangeTypes shouldNotContain VideoRangeType.DOVI_INVALID.serialName
 		rangeTypes shouldNotContain VideoRangeType.UNKNOWN.serialName

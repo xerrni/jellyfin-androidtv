@@ -510,18 +510,13 @@ fun createDeviceProfile(
 			if (!supportsHevcDolbyVision) {
 				add(VideoRangeType.DOVI)
 				if (!supportsHevcHDR10) add(VideoRangeType.DOVI_WITH_HDR10)
-				if (!supportsHevcHDR10Plus && !KnownDefects.hevcDoviHdr10PlusBug) add(VideoRangeType.DOVI_WITH_HDR10_PLUS)
+				if (!supportsHevcHDR10Plus) add(VideoRangeType.DOVI_WITH_HDR10_PLUS)
 			}
 		}
 
 		if (!supportsHevcHDR10Plus) {
 			add(VideoRangeType.HDR10_PLUS)
 			if (!supportsHevcHDR10) add(VideoRangeType.HDR10)
-		}
-
-		if (KnownDefects.hevcDoviHdr10PlusBug) {
-			add(VideoRangeType.DOVI_WITH_HDR10_PLUS)
-			add(VideoRangeType.DOVI_WITH_ELHDR10_PLUS)
 		}
 	} - forceEnabledHdr + forceDisabledHdr
 

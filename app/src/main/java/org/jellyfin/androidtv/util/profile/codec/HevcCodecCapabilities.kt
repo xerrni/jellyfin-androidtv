@@ -45,6 +45,12 @@ class HevcCodecCapabilities(
 		CodecProfileLevel.DolbyVisionLevelHd24,
 	) && query.supportsMultiInstance(MIME_HEVC)
 
+	fun supportsHevcDolbyVisionProfile8(): Boolean = query.hasDecoder(
+		MIME_DOLBY_VISION,
+		CodecProfileLevel.DolbyVisionProfileDvheSt,
+		CodecProfileLevel.DolbyVisionLevelHd24,
+	)
+
 	fun supportsHevcHDR10(): Boolean = query.hasDecoder(
 		MIME_HEVC,
 		CodecProfileLevel.HEVCProfileMain10HDR10,

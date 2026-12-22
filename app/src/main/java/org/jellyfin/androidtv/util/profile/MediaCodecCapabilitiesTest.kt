@@ -10,6 +10,7 @@ import org.jellyfin.androidtv.util.profile.codec.Av1CodecCapabilities
 import org.jellyfin.androidtv.util.profile.codec.AvcCodecCapabilities
 import org.jellyfin.androidtv.util.profile.codec.HevcCodecCapabilities
 import org.jellyfin.androidtv.util.profile.codec.MediaCodecQuery
+import org.jellyfin.playback.media3.exoplayer.video.DolbyVisionProfile7Support
 
 class MediaCodecCapabilitiesTest(
 	private val softwareCodecsEnabled: Boolean,
@@ -45,6 +46,15 @@ class MediaCodecCapabilitiesTest(
 	fun supportsHevcDolbyVision(): Boolean = hevc.supportsHevcDolbyVision()
 
 	fun supportsHevcDolbyVisionEL(): Boolean = hevc.supportsHevcDolbyVisionEL()
+
+	fun supportsHevcDolbyVisionProfile8(): Boolean = hevc.supportsHevcDolbyVisionProfile8()
+
+	fun getDolbyVisionProfile7Support(): DolbyVisionProfile7Support = when {
+		supportsHevcDolbyVisionEL() -> DolbyVisionProfile7Support.NATIVE
+		KnownDefects.unreportedDoviProfile7Support && supportsHevcDolbyVision() -> DolbyVisionProfile7Support.NATIVE
+		supportsHevcDolbyVisionProfile8() -> DolbyVisionProfile7Support.CONVERT_TO_PROFILE_8
+		else -> DolbyVisionProfile7Support.BASE_LAYER
+	}
 
 	fun supportsHevcHDR10(): Boolean = hevc.supportsHevcHDR10()
 

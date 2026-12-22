@@ -32,6 +32,13 @@ internal val Format.isHevcDolbyVision: Boolean
 	get() = dolbyVisionCodec?.let { codec -> HEVC_DOLBY_VISION_PREFIXES.any(codec::startsWith) } == true && !hasAv1Configuration
 
 /**
+ * Whether this is a Dolby Vision video on top of AV1 that is corrected with [withPlayableDolbyVision]. The renderer removes the
+ * initialization data of AV1, so it can't be used here.
+ */
+internal val Format.isAv1DolbyVision: Boolean
+	get() = dolbyVisionCodec?.startsWith(AV1_DOLBY_VISION_PREFIX) == true
+
+/**
  * Whether this is a Dolby Vision video with an HEVC base layer and an enhancement layer in the same track.
  */
 internal val Format.isHevcDolbyVisionProfile7: Boolean

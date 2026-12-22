@@ -270,7 +270,7 @@ private class RpuConverter(
 /**
  * Reads bits from [data]. All bits after the end are zero.
  */
-private class BitReader(private val data: ByteArray) {
+internal class BitReader(private val data: ByteArray) {
 	var position = 0
 
 	fun read(bits: Int): Long {
@@ -307,7 +307,7 @@ private class BitReader(private val data: ByteArray) {
 	}
 }
 
-private class BitWriter(capacity: Int) {
+internal class BitWriter(capacity: Int) {
 	private var data = ByteArray(capacity)
 	private var position = 0
 
@@ -333,8 +333,8 @@ private class BitWriter(capacity: Int) {
 		reader.position = maxOf(position, end)
 	}
 
-	fun align() {
-		position = Util.ceilDivide(position, Byte.SIZE_BITS) * Byte.SIZE_BITS
+	fun align(value: Boolean = false) {
+		while (position % Byte.SIZE_BITS != 0) write(if (value) 1 else 0, 1)
 	}
 
 	fun toByteArray() = data.copyOf(Util.ceilDivide(position, Byte.SIZE_BITS))

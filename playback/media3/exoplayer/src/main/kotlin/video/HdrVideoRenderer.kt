@@ -23,6 +23,7 @@ internal class HdrVideoRenderer(
 	private val enhancementLayerRemover = DolbyVisionEnhancementLayerRemover(
 		convertMetadata = dolbyVisionProfile7Support == DolbyVisionProfile7Support.CONVERT_TO_PROFILE_8,
 	)
+	private val av1MetadataWrapper = DolbyVisionAv1MetadataWrapper()
 	private var removeEnhancementLayer = false
 
 	private fun Format.playable(): Format = withPlayableDolbyVision(dolbyVisionProfile7Support)
@@ -47,6 +48,7 @@ internal class HdrVideoRenderer(
 		buffer.data?.takeUnless { it.isReadOnly || buffer.isEncrypted }?.let { data ->
 			if (removeEnhancementLayer) enhancementLayerRemover.process(data)
 			if (isHevcDolbyVisionDecoder) HevcSeiUtil.stripAllT35Metadata(data)
+			if (isAv1DolbyVisionDecoder) av1MetadataWrapper.process(data)
 		}
 
 		super.onQueueInputBuffer(buffer)
@@ -58,4 +60,7 @@ internal class HdrVideoRenderer(
 	 */
 	private val isHevcDolbyVisionDecoder
 		get() = codecInfo?.mimeType == MimeTypes.VIDEO_DOLBY_VISION && codecInputFormat?.isHevcDolbyVision == true
+
+	private val isAv1DolbyVisionDecoder
+		get() = codecInfo?.mimeType == MimeTypes.VIDEO_DOLBY_VISION && codecInputFormat?.isAv1DolbyVision == true
 }

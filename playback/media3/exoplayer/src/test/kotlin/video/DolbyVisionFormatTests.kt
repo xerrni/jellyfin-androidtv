@@ -27,6 +27,8 @@ class DolbyVisionFormatTests : FunSpec({
 			result.sampleMimeType shouldBe MimeTypes.VIDEO_DOLBY_VISION
 			result.codecs shouldBe "dav1.10.10"
 			result.isHevcDolbyVision shouldBe false
+			result.isAv1DolbyVision shouldBe true
+			result.buildUpon().setInitializationData(null).build().isAv1DolbyVision shouldBe true
 		}
 	}
 
@@ -73,5 +75,6 @@ class DolbyVisionFormatTests : FunSpec({
 		hevc.withPlayableDolbyVision(DolbyVisionProfile7Support.BASE_LAYER) shouldBeSameInstanceAs hevc
 		av1.withPlayableDolbyVision(DolbyVisionProfile7Support.BASE_LAYER) shouldBeSameInstanceAs av1
 		hevc.isHevcDolbyVision shouldBe false
+		av1.isAv1DolbyVision shouldBe false
 	}
 })

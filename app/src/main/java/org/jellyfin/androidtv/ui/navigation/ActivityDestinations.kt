@@ -1,5 +1,6 @@
 package org.jellyfin.androidtv.ui.navigation
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import org.jellyfin.androidtv.ui.playback.ExternalPlayerActivity
@@ -14,6 +15,9 @@ object ActivityDestinations {
 				putLong(ExternalPlayerActivity.EXTRA_POSITION, position.inWholeMilliseconds)
 			}
 		)
+
+		// Remote control commands don't have an activity, Android only allows starting one from there as a new task
+		if (context !is Activity) addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
 	}
 
 	fun startup(context: Context, hideSplash: Boolean = true) = Intent(context, StartupActivity::class.java).apply {

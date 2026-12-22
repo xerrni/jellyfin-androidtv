@@ -12,6 +12,7 @@ import io.mockk.mockk
 import io.mockk.mockkObject
 import io.mockk.unmockkObject
 import org.jellyfin.androidtv.constant.Codec
+import org.jellyfin.playback.media3.exoplayer.video.DolbyVisionProfile7Support
 import org.jellyfin.sdk.model.api.CodecProfile
 import org.jellyfin.sdk.model.api.CodecType
 import org.jellyfin.sdk.model.api.DeviceProfile
@@ -32,16 +33,20 @@ class DeviceProfileRangeTypeTests : FunSpec({
 
 	fun createProfile(
 		hevcDolbyVision: Boolean,
+		hevcHdr10: Boolean = true,
+		hevcHdr10Plus: Boolean = true,
+		dolbyVisionProfile7Support: DolbyVisionProfile7Support = DolbyVisionProfile7Support.BASE_LAYER,
 		forceEnabledHdr: Set<VideoRangeType> = emptySet(),
 		forceDisabledHdr: Set<VideoRangeType> = emptySet(),
 	): DeviceProfile {
 		val mediaTest = mockk<MediaCodecCapabilitiesTest>(relaxed = true) {
 			every { supportsHevc() } returns true
 			every { supportsHevcMain10() } returns true
-			every { supportsHevcHDR10() } returns true
-			every { supportsHevcHDR10Plus() } returns true
+			every { supportsHevcHDR10() } returns hevcHdr10
+			every { supportsHevcHDR10Plus() } returns hevcHdr10Plus
 			every { supportsHevcDolbyVision() } returns hevcDolbyVision
 			every { supportsHevcDolbyVisionEL() } returns false
+			every { getDolbyVisionProfile7Support() } returns dolbyVisionProfile7Support
 			every { supportsAV1() } returns false
 		}
 
@@ -91,7 +96,6 @@ class DeviceProfileRangeTypeTests : FunSpec({
 			VideoRangeType.DOVI_WITH_HDR10.serialName,
 		)
 		rangeTypes shouldNotContain VideoRangeType.DOVI_INVALID.serialName
-		rangeTypes shouldNotContain VideoRangeType.DOVI_WITH_EL.serialName
 		rangeTypes shouldNotContain VideoRangeType.UNKNOWN.serialName
 	}
 
@@ -117,6 +121,31 @@ class DeviceProfileRangeTypeTests : FunSpec({
 
 		// The fallback layer plays the same in MPEG-TS, so no container specific profile is needed
 		profile.rangeTypeProfiles(Codec.Video.HEVC, container = Codec.Container.TS).shouldBeEmpty()
+	}
+
+	test("HEVC range types include Dolby Vision profile 7 when the base layer can be played") {
+		listOf(true, false).forEach { hevcDolbyVision ->
+			val rangeTypes = createProfile(hevcDolbyVision = hevcDolbyVision)
+				.rangeTypeProfiles(Codec.Video.HEVC, container = null).single().rangeTypes()
+			rangeTypes shouldContain VideoRangeType.DOVI_WITH_EL.serialName
+			rangeTypes shouldContain VideoRangeType.DOVI_WITH_ELHDR10_PLUS.serialName
+		}
+	}
+
+	test("HEVC range types include Dolby Vision profile 7 with HDR10+ when the player doesn't need the HDR10+ metadata") {
+		listOf(DolbyVisionProfile7Support.NATIVE, DolbyVisionProfile7Support.CONVERT_TO_PROFILE_8).forEach { support ->
+			val rangeTypes = createProfile(hevcDolbyVision = true, hevcHdr10Plus = false, dolbyVisionProfile7Support = support)
+				.rangeTypeProfiles(Codec.Video.HEVC, container = null).single().rangeTypes()
+			rangeTypes shouldContain VideoRangeType.DOVI_WITH_EL.serialName
+			rangeTypes shouldContain VideoRangeType.DOVI_WITH_ELHDR10_PLUS.serialName
+		}
+	}
+
+	test("HEVC range types exclude Dolby Vision profile 7 without HDR10 support") {
+		val rangeTypes = createProfile(hevcDolbyVision = false, hevcHdr10 = false, hevcHdr10Plus = false)
+			.rangeTypeProfiles(Codec.Video.HEVC, container = null).single().rangeTypes()
+		rangeTypes shouldNotContain VideoRangeType.DOVI_WITH_EL.serialName
+		rangeTypes shouldNotContain VideoRangeType.DOVI_WITH_ELHDR10_PLUS.serialName
 	}
 
 	test("HDR overrides are reflected in the declared range types") {

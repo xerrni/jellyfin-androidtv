@@ -10,6 +10,7 @@ import org.jellyfin.androidtv.preference.constant.BitstreamAudioMode
 import org.jellyfin.androidtv.preference.constant.HdrFormat
 import org.jellyfin.androidtv.preference.constant.HdrOverrideMode
 import org.jellyfin.androidtv.util.profile.codec.isPassthroughAudioAvailable
+import org.jellyfin.playback.media3.exoplayer.video.DolbyVisionProfile7Support
 import org.jellyfin.sdk.model.ServerVersion
 import org.jellyfin.sdk.model.api.CodecType
 import org.jellyfin.sdk.model.api.DeviceProfile
@@ -500,17 +501,10 @@ fun createDeviceProfile(
 		add(VideoRangeType.DOVI_INVALID)
 
 		if (!supportsHevcDolbyVisionEL) {
-			if (
-				!KnownDefects.unreportedDoviProfile7Support ||
-				!supportsHevcDolbyVision ||
-				!supportsHevcMain10 ||
-				!supportsHevcHDR10
-			) {
-				add(VideoRangeType.DOVI_WITH_EL)
-
-				if (!supportsHevcHDR10Plus && !KnownDefects.hevcDoviHdr10PlusBug) {
-					add(VideoRangeType.DOVI_WITH_ELHDR10_PLUS)
-				}
+			// The player uses the HDR10 base layer when it can't play or convert Dolby Vision profile 7
+			if (mediaTest.getDolbyVisionProfile7Support() == DolbyVisionProfile7Support.BASE_LAYER) {
+				if (!supportsHevcHDR10) add(VideoRangeType.DOVI_WITH_EL)
+				if (!supportsHevcHDR10Plus) add(VideoRangeType.DOVI_WITH_ELHDR10_PLUS)
 			}
 
 			if (!supportsHevcDolbyVision) {

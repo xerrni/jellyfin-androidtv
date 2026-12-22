@@ -44,6 +44,7 @@ import org.jellyfin.playback.core.support.PlaySupportReport
 import org.jellyfin.playback.core.timedevent.TimedEvent
 import org.jellyfin.playback.core.ui.PlayerSubtitleView
 import org.jellyfin.playback.core.ui.PlayerSurfaceView
+import org.jellyfin.playback.media3.exoplayer.support.BufferedDataSource
 import org.jellyfin.playback.media3.exoplayer.support.getPlaySupportReport
 import org.jellyfin.playback.media3.exoplayer.support.toFormats
 import timber.log.Timber
@@ -73,9 +74,11 @@ class ExoPlayerBackend(
 	}
 
 	private val exoPlayer by lazy {
-		val dataSourceFactory = DefaultDataSource.Factory(
-			context,
-			exoPlayerOptions.baseDataSourceFactory,
+		val dataSourceFactory = BufferedDataSource.Factory(
+			DefaultDataSource.Factory(
+				context,
+				exoPlayerOptions.baseDataSourceFactory,
+			)
 		)
 		val extractorsFactory = DefaultExtractorsFactory().apply {
 			val isLowRamDevice = context.getSystemService<ActivityManager>()?.isLowRamDevice == true
